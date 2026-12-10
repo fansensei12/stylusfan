@@ -9,7 +9,8 @@ Aplikasi Android untuk tablet: menulis / mencoret di atas aplikasi apa pun
 - Ujung eraser stylus / tombol S Pen otomatis menghapus
 - Palm rejection (hanya stylus yang menggambar, bisa dimatikan)
 - Undo / redo / hapus semua
-- Toolbar melayang yang bisa digeser
+- Toolbar kompak (panel 4 kolom, ±170dp) yang bisa digeser dan dikecilkan jadi bulatan ✏️
+- Tombol **💾 Simpan** dan **⏹ Stop** berlabel, selalu terlihat di panel (Stop juga ada di notifikasi)
 - Mode tembus: matikan mode tulis untuk ganti slide / scroll, coretan tetap tampil
 - Simpan ke Galeri (`Pictures/StylusAnnotate`):
   - **Screenshot + coretan** (pakai izin rekam layar), atau
@@ -34,8 +35,8 @@ APK ada di `app/build/outputs/apk/debug/app-debug.apk`.
 1. Buka aplikasi → langkah 1: izinkan "tampil di atas aplikasi lain".
 2. Langkah 2: mulai (setujui dialog rekam layar kalau ingin simpan screenshot).
 3. Buka PowerPoint / Word / PDF. Toolbar melayang muncul di atas.
-4. ✍ mode tulis, 👆 mode tembus, 🖊 pena, 🖍 stabilo, 🧽 hapus, ● warna,
-   T1–T4 ketebalan, ↶ ↷ undo/redo, 🗑 bersihkan, 💾 simpan, ✕ tutup.
+4. ✍ mode tulis, 👆 mode tembus, – kecilkan panel, 🖊 pena, 🖍 stabilo, 🧽 hapus,
+   ● 8 warna, T1–T4 ketebalan, ↶ ↷ undo/redo, 🗑 bersihkan, 💾 Simpan, ⏹ Stop.
 
 ## Batasan yang perlu diketahui
 - Android tidak bisa meneruskan sentuhan jari saja sementara stylus menggambar di

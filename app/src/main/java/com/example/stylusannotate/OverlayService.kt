@@ -14,6 +14,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.ImageReader
@@ -31,6 +32,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -40,6 +43,7 @@ import androidx.core.content.IntentCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * Menampilkan 2 jendela overlay:
@@ -78,6 +82,8 @@ class OverlayService : Service() {
     private var modeBtn: TextView? = null
     private var sizeBtn: TextView? = null
     private var stylusBtn: TextView? = null
+    private var panelView: View? = null
+    private var bubbleView: View? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -250,97 +256,155 @@ class OverlayService : Service() {
 
     private fun dp(v: Int) = (v * density).toInt()
 
-    private fun label(text: String, size: Float = 20f, onClick: (() -> Unit)? = null) =
+    private val cellSize get() = dp(38)
+
+    private fun cell(text: String, size: Float = 17f, onClick: (() -> Unit)? = null) =
         TextView(this).apply {
             this.text = text
             textSize = size
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            minWidth = dp(44)
-            minHeight = dp(44)
-            setPadding(dp(4), 0, dp(4), 0)
+            includeFontPadding = false
             if (onClick != null) setOnClickListener { onClick() }
         }
 
+    private fun GridLayout.addCell(v: View, span: Int = 1) {
+        val lp = GridLayout.LayoutParams(
+            GridLayout.spec(GridLayout.UNDEFINED),
+            GridLayout.spec(GridLayout.UNDEFINED, span)
+        )
+        lp.width = cellSize * span
+        lp.height = cellSize
+        addView(v, lp)
+    }
+
+    private fun pill(color: Int) =
+        InsetDrawable(GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(8).toFloat()
+        }, dp(2))
+
+    /** Geser jendela toolbar; jika hanya diketuk (tanpa geser) panggil onTap. */
+    private fun makeDraggable(v: View, onTap: (() -> Unit)? = null) {
+        v.setOnTouchListener(object : View.OnTouchListener {
+            var sx = 0f; var sy = 0f; var ox = 0; var oy = 0; var moved = false
+            override fun onTouch(view: View, e: MotionEvent): Boolean {
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        sx = e.rawX; sy = e.rawY; ox = tbLp.x; oy = tbLp.y; moved = false
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = e.rawX - sx
+                        val dy = e.rawY - sy
+                        if (!moved && (abs(dx) > dp(6) || abs(dy) > dp(6))) moved = true
+                        if (moved) {
+                            tbLp.x = ox + dx.toInt()
+                            tbLp.y = oy + dy.toInt()
+                            toolbar?.let { wm.updateViewLayout(it, tbLp) }
+                        }
+                    }
+                    MotionEvent.ACTION_UP -> if (!moved) onTap?.invoke()
+                }
+                return true
+            }
+        })
+    }
+
+    private fun setExpanded(expanded: Boolean) {
+        panelView?.visibility = if (expanded) View.VISIBLE else View.GONE
+        bubbleView?.visibility = if (expanded) View.GONE else View.VISIBLE
+    }
+
     private fun buildToolbar(): View {
         val dv = drawView!!
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+        val root = FrameLayout(this)
+
+        // ---- bubble (mode kecil)
+        val bubble = cell("✏️", 20f).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xEE202124.toInt())
+            }
+            visibility = View.GONE
+        }
+        makeDraggable(bubble) { setExpanded(true) }
+        bubbleView = bubble
+
+        // ---- panel (mode lengkap)
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             background = GradientDrawable().apply {
                 setColor(0xEE202124.toInt())
                 cornerRadius = dp(14).toFloat()
             }
         }
+        panelView = panel
+        val grid = GridLayout(this).apply { columnCount = 4 }
 
-        // pegangan untuk menggeser
-        val handle = label("⠿")
-        handle.setOnTouchListener(object : View.OnTouchListener {
-            var sx = 0f; var sy = 0f; var ox = 0; var oy = 0
-            override fun onTouch(v: View, e: MotionEvent): Boolean {
-                when (e.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = tbLp.x; oy = tbLp.y }
-                    MotionEvent.ACTION_MOVE -> {
-                        tbLp.x = ox + (e.rawX - sx).toInt()
-                        tbLp.y = oy + (e.rawY - sy).toInt()
-                        toolbar?.let { wm.updateViewLayout(it, tbLp) }
-                    }
-                }
-                return true
-            }
-        })
-        bar.addView(handle)
+        // baris 1: geser | mode | kecilkan
+        val handle = cell("⠿⠿⠿", 14f)
+        makeDraggable(handle)
+        grid.addCell(handle, 2)
+        modeBtn = cell("✍") { drawMode = !drawMode; applyDrawMode() }
+        grid.addCell(modeBtn!!)
+        grid.addCell(cell("–", 22f) { setExpanded(false) })
 
-        modeBtn = label("✍") { drawMode = !drawMode; applyDrawMode() }
-        bar.addView(modeBtn)
-
+        // baris 2: alat
         fun toolBtn(t: DrawView.Tool, text: String) {
-            val b = label(text) { dv.tool = t; refreshUi() }
+            val b = cell(text) { dv.tool = t; refreshUi() }
             toolButtons[t] = b
-            bar.addView(b)
+            grid.addCell(b)
         }
         toolBtn(DrawView.Tool.PEN, "🖊")
         toolBtn(DrawView.Tool.HIGHLIGHTER, "🖍")
         toolBtn(DrawView.Tool.ERASER, "🧽")
+        sizeBtn = cell("T2", 13f) {
+            sizeIdx = (sizeIdx + 1) % sizes.size
+            dv.baseWidth = sizes[sizeIdx] * density
+            refreshUi()
+        }
+        grid.addCell(sizeBtn!!)
 
+        // baris 3-4: 8 warna
         val colors = intArrayOf(
-            Color.BLACK, 0xFFE53935.toInt(), 0xFF1E88E5.toInt(),
-            0xFF43A047.toInt(), 0xFFFFC107.toInt(), Color.WHITE
+            Color.BLACK, 0xFFE53935.toInt(), 0xFFFB8C00.toInt(), 0xFFFFC107.toInt(),
+            0xFF43A047.toInt(), 0xFF1E88E5.toInt(), 0xFF8E24AA.toInt(), Color.WHITE
         )
         for (c in colors) {
-            val b = label("●", 24f) {
+            val b = cell("●", 22f) {
                 dv.color = c
                 if (dv.tool == DrawView.Tool.ERASER) dv.tool = DrawView.Tool.PEN
                 refreshUi()
             }
             b.setTextColor(c)
-            // bayangan tipis agar warna putih/hitam tetap terlihat di toolbar gelap
             b.setShadowLayer(3f, 0f, 0f, Color.GRAY)
             colorButtons.add(c to b)
-            bar.addView(b)
+            grid.addCell(b)
         }
 
-        sizeBtn = label("T2", 14f) {
-            sizeIdx = (sizeIdx + 1) % sizes.size
-            dv.baseWidth = sizes[sizeIdx] * density
-            refreshUi()
-        }
-        bar.addView(sizeBtn)
-
-        bar.addView(label("↶") { dv.undo() })
-        bar.addView(label("↷") { dv.redo() })
-        bar.addView(label("🗑") { dv.clearAll() })
-        bar.addView(label("💾") { save() })
-
-        stylusBtn = label("Stylus", 12f) {
+        // baris 5: undo | redo | hapus semua | stylus saja
+        grid.addCell(cell("↶") { dv.undo() })
+        grid.addCell(cell("↷") { dv.redo() })
+        grid.addCell(cell("🗑") { dv.clearAll() })
+        stylusBtn = cell("", 10f) {
             dv.stylusOnly = !dv.stylusOnly
             refreshUi()
         }
-        bar.addView(stylusBtn)
+        grid.addCell(stylusBtn!!)
 
-        bar.addView(label("✕") { stopSelf() })
-        return bar
+        // baris 6: SIMPAN | STOP (berlabel)
+        val saveBtn = cell("💾 Simpan", 12f) { save() }
+        saveBtn.background = pill(0xFF2E7D32.toInt())
+        grid.addCell(saveBtn, 2)
+        val stopBtn = cell("⏹ Stop", 12f) { stopSelf() }
+        stopBtn.background = pill(0xFFC62828.toInt())
+        grid.addCell(stopBtn, 2)
+
+        panel.addView(grid)
+        root.addView(panel)
+        root.addView(bubble, FrameLayout.LayoutParams(dp(44), dp(44)))
+        return root
     }
 
     private fun refreshUi() {

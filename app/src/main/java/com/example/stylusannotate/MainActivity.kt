@@ -84,11 +84,11 @@ class MainActivity : ComponentActivity() {
             setPadding(0, pad, 0, 0)
             text = "Cara pakai:\n" +
                 "• Buka PowerPoint / Word / PDF, lalu tulis pakai stylus.\n" +
-                "• ✍ = mode tulis (layar dikunci untuk coretan). 👆 = mode tembus, " +
-                "jari & stylus kembali mengontrol aplikasi di bawah (ganti slide, scroll).\n" +
-                "• 🖊 pena, 🖍 stabilo, 🧽 penghapus (ujung eraser / tombol S Pen juga menghapus).\n" +
-                "• 💾 menyimpan ke Galeri: Pictures/StylusAnnotate.\n" +
-                "• Tarik ⠿ untuk memindahkan toolbar, ✕ untuk menutup."
+                "• ✍ = mode tulis. 👆 = mode tembus (jari & stylus kembali mengontrol aplikasi di bawah, coretan tetap tampil).\n" +
+                "• 🖊 pena, 🖍 stabilo, 🧽 penghapus (ujung eraser / tombol S Pen juga menghapus), T1–T4 ketebalan, 8 warna.\n" +
+                "• 💾 Simpan = simpan gambar ke Galeri (Pictures/StylusAnnotate).\n" +
+                "• ⏹ Stop = tutup toolbar dan hentikan aplikasi.\n" +
+                "• \"–\" mengecilkan panel jadi bulatan ✏️; ketuk bulatan untuk membuka lagi. Tarik ⠿⠿⠿ / bulatan untuk memindahkan."
         })
 
         setContentView(ScrollView(this).apply { addView(root) })
