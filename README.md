@@ -9,12 +9,12 @@ Aplikasi Android untuk tablet: menulis / mencoret di atas aplikasi apa pun
 - Ujung eraser stylus / tombol S Pen otomatis menghapus
 - Palm rejection (hanya stylus yang menggambar, bisa dimatikan)
 - Undo / redo / hapus semua
-- Toolbar kompak (panel 4 kolom, ±170dp) yang bisa digeser dan dikecilkan jadi bulatan ✏️
+- Toolbar kompak (panel 4 kolom, ±170dp), bisa digeser; otomatis mengecil jadi bulatan (ikon alat + cincin warna) setelah memilih alat/warna atau saat layar disentuh
 - Tombol **💾 Simpan** dan **⏹ Stop** berlabel, selalu terlihat di panel (Stop juga ada di notifikasi)
 - Mode tembus: matikan mode tulis untuk ganti slide / scroll, coretan tetap tampil
-- Simpan ke Galeri (`Pictures/StylusAnnotate`):
-  - **Screenshot + coretan** (pakai izin rekam layar), atau
-  - **PNG transparan** berisi coretan saja (tanpa izin rekam layar)
+- Tombol Simpan memunculkan popup dua pilihan, hasil ke Galeri (`Pictures/StylusAnnotate`):
+  - **Gambar layar + coretan** (butuh izin rekam layar; pilih "Seluruh layar" di dialognya), atau
+  - **Hanya coretan** (PNG transparan)
 
 ## Build debug APK lewat GitHub
 1. Buat repo baru di GitHub, push seluruh isi folder ini ke branch `main`.

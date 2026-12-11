@@ -83,12 +83,12 @@ class MainActivity : ComponentActivity() {
         root.addView(TextView(this).apply {
             setPadding(0, pad, 0, 0)
             text = "Cara pakai:\n" +
+                "• Saat dialog rekam layar muncul, pilih \"Seluruh layar\" (Entire screen), bukan satu aplikasi.\n" +
                 "• Buka PowerPoint / Word / PDF, lalu tulis pakai stylus.\n" +
                 "• ✍ = mode tulis. 👆 = mode tembus (jari & stylus kembali mengontrol aplikasi di bawah, coretan tetap tampil).\n" +
-                "• 🖊 pena, 🖍 stabilo, 🧽 penghapus (ujung eraser / tombol S Pen juga menghapus), T1–T4 ketebalan, 8 warna.\n" +
-                "• 💾 Simpan = simpan gambar ke Galeri (Pictures/StylusAnnotate).\n" +
-                "• ⏹ Stop = tutup toolbar dan hentikan aplikasi.\n" +
-                "• \"–\" mengecilkan panel jadi bulatan ✏️; ketuk bulatan untuk membuka lagi. Tarik ⠿⠿⠿ / bulatan untuk memindahkan."
+                "• Setelah memilih alat / warna / mode, atau saat menyentuh layar, panel otomatis mengecil jadi bulatan (ikon alat + cincin warna). Ketuk bulatan untuk membuka lagi, tarik untuk memindahkan.\n" +
+                "• 💾 Simpan memunculkan pilihan: Gambar layar + coretan, atau Hanya coretan (PNG transparan). Hasil di Galeri: Pictures/StylusAnnotate.\n" +
+                "• ⏹ Stop = tutup toolbar dan hentikan aplikasi."
         })
 
         setContentView(ScrollView(this).apply { addView(root) })

@@ -31,6 +31,8 @@ class DrawView(context: Context) : View(context) {
     var baseWidth = 6f * density
     /** true = hanya stylus yang menggambar (palm rejection). */
     var stylusOnly = true
+    /** dipanggil setiap ada sentuhan baru di layar (jari maupun stylus). */
+    var onTouchDown: (() -> Unit)? = null
 
     private val strokes = ArrayList<Stroke>()
     private val undoStack = ArrayList<List<Stroke>>()
@@ -150,6 +152,7 @@ class DrawView(context: Context) : View(context) {
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) onTouchDown?.invoke()
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 if (activeId != -1) return true
